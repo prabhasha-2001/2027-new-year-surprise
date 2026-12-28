@@ -560,11 +560,16 @@ const CONFIG = {
     audio.handleVisibilityChange(hidden);
   });
 
-  // Clean up on page unload
-  window.addEventListener('pagehide', () => {
+  // Clean up on page unload (preserve audio context if browser uses bfcache)
+  window.addEventListener('pagehide', (e) => {
+    clearPendingTimers();
     sky.pause();
     flower.pause();
-    audio.stopMusic();
+    if (e.persisted) {
+      audio.stopMusic();
+    } else {
+      audio.destroy();
+    }
   });
 
   /* ------------------------------------------------------------------------

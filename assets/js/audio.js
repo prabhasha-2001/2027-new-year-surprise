@@ -210,9 +210,24 @@
 
     // Must be called from a direct user gesture (click / pointer / keydown)
     unlock() {
-      if (!this.initContext()) return false;
+      if (!this.initContext()) {
+        this.supported = false;
+        this.emitState();
+        return false;
+      }
+      this.supported = true;
       if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
+      }
+      // Play a 1-sample silent buffer to reliably unlock audio on iOS Safari
+      if (!this.unlocked) {
+        try {
+          const silent = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+          const src = this.ctx.createBufferSource();
+          src.buffer = silent;
+          src.connect(this.ctx.destination);
+          src.start(0);
+        } catch (_) {}
       }
       this.unlocked = true;
       if (this.enabled) {
@@ -641,6 +656,22 @@
     reset() {
       this.chordIndex = 0;
       this.beatInChord = 0;
+    }
+
+    destroy() {
+      this.stopMusic();
+      if (this.customAudioEl) {
+        try {
+          this.customAudioEl.pause();
+          this.customAudioEl.src = '';
+        } catch (_) {}
+        this.customAudioEl = null;
+      }
+      if (this.ctx && typeof this.ctx.close === 'function') {
+        this.ctx.close().catch(() => {});
+      }
+      this.ctx = null;
+      this.unlocked = false;
     }
   }
 
