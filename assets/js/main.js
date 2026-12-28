@@ -34,7 +34,7 @@ const CONFIG = {
     'May your days be filled with endless love, peaceful moments, genuine happiness, unexpected blessings, and beautiful memories.',
     'No matter what this year brings, may you always find a reason to smile and the courage to follow your dreams.',
     'Wishing you a magical and wonderful 2027.',
-    'With love, always ♡'
+    'With warm wishes, always ♡'
   ],
 
   // Scratch reveal threshold (0.45 = 45% cleared automatically completes reveal)
