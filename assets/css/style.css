@@ -793,7 +793,7 @@ input:focus-visible {
 
 .stage--reveal {
   justify-content: center;
-  padding-top: calc(58px + var(--safe-top));
+  padding-top: calc(64px + var(--safe-top));
   padding-bottom: calc(20px + var(--safe-bottom));
 }
 
@@ -879,7 +879,8 @@ body[data-stage="wish"] .stage--reveal {
 .glass-card {
   position: relative;
   width: 100%;
-  min-height: clamp(340px, 48vh, 450px);
+  height: auto;
+  min-height: clamp(280px, 46vh, 420px);
   border-radius: 26px;
   background: var(--glass-bg);
   backdrop-filter: blur(22px);
@@ -895,6 +896,23 @@ body[data-stage="wish"] .stage--reveal {
   align-items: center;
   justify-content: center;
   transition: box-shadow 0.9s var(--ease-silk), border-color 0.9s var(--ease-silk), transform 0.8s var(--ease-silk);
+}
+
+/* Keep the scratch card compact & fully visible on every viewport (320px to 1920px)
+   regardless of how long the personalized wish message underneath is. */
+.stage--reveal:not(.is-revealed) .glass-card {
+  height: clamp(260px, 48vh, 440px);
+  height: clamp(260px, 48dvh, 440px);
+  min-height: 0;
+  align-items: flex-start;
+}
+
+.stage--reveal:not(.is-revealed) .wish-card-content {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  justify-content: flex-start;
+  padding-top: clamp(22px, 4vh, 38px);
 }
 
 .stage--reveal.is-revealed .glass-card {
@@ -1423,11 +1441,11 @@ body[data-stage="wish"] .stage--reveal {
   }
 
   .glass-card {
-    min-height: clamp(320px, 44vh, 410px);
+    min-height: 0;
   }
 
   .stage--reveal {
-    padding-top: calc(64px + var(--safe-top));
+    padding-top: calc(60px + var(--safe-top));
     padding-bottom: calc(18px + var(--safe-bottom));
   }
 
@@ -1436,7 +1454,7 @@ body[data-stage="wish"] .stage--reveal {
   }
 
   .reveal-title {
-    font-size: clamp(1.38rem, 5.4vw, 1.7rem);
+    font-size: clamp(1.3rem, 5.2vw, 1.65rem);
   }
 
   .wish-card-content {
@@ -1466,21 +1484,52 @@ body[data-stage="wish"] .stage--reveal {
 
 @media (max-height: 680px) {
   .flower-stage {
-    width: clamp(200px, 40vh, 270px);
-    height: clamp(200px, 40vh, 270px);
+    width: clamp(190px, 36vh, 250px);
+    height: clamp(190px, 36vh, 250px);
   }
 
   .stage--celebration {
-    padding-top: calc(68px + var(--safe-top));
-    padding-bottom: calc(20px + var(--safe-bottom));
+    padding-top: calc(64px + var(--safe-top));
+    padding-bottom: calc(16px + var(--safe-bottom));
+  }
+
+  .stage--reveal:not(.is-revealed) .glass-card {
+    height: clamp(235px, 44dvh, 300px);
+  }
+
+  .reveal-layout {
+    gap: 8px;
+  }
+
+  .reveal-title {
+    font-size: clamp(1.22rem, 4.2vw, 1.55rem);
+  }
+
+  .reveal-instruction {
+    font-size: 0.8rem;
+  }
+
+  .scratch-controls {
+    gap: 4px;
   }
 
   .year-digits {
-    font-size: clamp(3.8rem, 17vw, 7rem);
+    font-size: clamp(3.6rem, 16vw, 6.5rem);
+  }
+}
+
+@media (max-width: 340px) {
+  .stage--reveal {
+    padding-left: calc(12px + var(--safe-left));
+    padding-right: calc(12px + var(--safe-right));
   }
 
-  .glass-card {
-    min-height: 340px;
+  .opening-title {
+    font-size: 1.7rem;
+  }
+
+  .swipe-prompt {
+    padding: 10px 14px 12px;
   }
 }
 
