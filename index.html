@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08061a" />
+  <meta name="description" content="A magical interactive New Year 2027 greeting experience made with love." />
+
+  <!-- Open Graph / WhatsApp & Messenger link preview -->
+  <meta property="og:title" content="2027 — A Magical New Year Surprise" />
+  <meta property="og:description" content="Someone sent you a little magic for 2027. Touch the glowing flower to reveal your surprise ✨" />
+  <meta property="og:type" content="website" />
+
+  <title>2027 — A Magical New Year Surprise</title>
+
+  <!-- Inline SVG favicon (zero extra network requests) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23fff6d6'/%3E%3Cstop offset='55%25' stop-color='%23f5d98e'/%3E%3Cstop offset='100%25' stop-color='%23c4943a' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230d0824'/%3E%3Ccircle cx='32' cy='32' r='24' fill='url(%23g)'/%3E%3Cpath d='M32 10 L36 27 L53 32 L36 37 L32 54 L28 37 L11 32 L28 27 Z' fill='%23fff8e1'/%3E%3C/svg%3E"
+  />
+
+  <!-- Elegant free Google Fonts with graceful offline system serif/sans fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Great+Vibes&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-stage="opening">
+  <!-- Ambient deep midnight nebula layers -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="nebula nebula--one"></div>
+    <div class="nebula nebula--two"></div>
+    <div class="nebula nebula--three"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- Full-screen Canvas: twinkling stars, floating gold dust, flower burst & fireworks -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle full-screen golden flash overlay for flower explosion -->
+  <div class="explosion-flash" id="explosion-flash" aria-hidden="true"></div>
+
+  <!-- Floating accessible audio control -->
+  <aside class="audio-control" id="audio-control" aria-label="Music controls">
+    <div class="audio-volume-panel" id="audio-volume-panel">
+      <label class="sr-only" for="volume-slider">Volume</label>
+      <input
+        type="range"
+        id="volume-slider"
+        class="volume-slider"
+        min="0"
+        max="100"
+        value="75"
+        aria-label="Music and sound volume"
+      />
+    </div>
+    <button
+      type="button"
+      id="volume-toggle-btn"
+      class="audio-icon-btn"
+      aria-label="Adjust volume"
+      aria-expanded="false"
+      aria-controls="audio-volume-panel"
+      title="Volume"
+    >
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+    <button
+      type="button"
+      id="music-toggle-btn"
+      class="music-pill"
+      aria-pressed="false"
+      aria-label="Turn music on"
+    >
+      <span class="eq-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span class="music-label" id="music-label">Music Off</span>
+    </button>
+  </aside>
+
+  <main class="experience" id="experience">
+    <!-- ===================================================
+         STAGE 1: MAGICAL OPENING SCREEN
+         =================================================== -->
+    <section
+      id="stage-opening"
+      class="stage stage--opening is-active"
+      aria-label="Opening surprise"
+    >
+      <div class="opening-inner">
+        <p class="eyebrow fade-rise" id="opening-eyebrow">A LITTLE MAGIC FOR YOU</p>
+        <h1 class="opening-title fade-rise fade-rise--delay-1" id="opening-title">
+          Ready for a magical moment?
+        </h1>
+
+        <div class="flower-stage fade-rise fade-rise--delay-2">
+          <div class="flower-aura" aria-hidden="true"></div>
+          <div class="flower-ring flower-ring--outer" aria-hidden="true"></div>
+          <div class="flower-ring flower-ring--inner" aria-hidden="true"></div>
+          <button
+            type="button"
+            id="flower-btn"
+            class="flower-btn"
+            aria-label="Touch the glowing golden flower to begin the 2027 surprise"
+          >
+            <canvas id="flower-canvas" width="520" height="520" aria-hidden="true"></canvas>
+            <span class="sr-only">Touch the glowing flower</span>
+          </button>
+        </div>
+
+        <p class="opening-hint fade-rise fade-rise--delay-3" id="opening-hint">
+          <span class="hint-shimmer">Touch the glowing flower</span> <span class="hint-sparkle" aria-hidden="true">✨</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         STAGE 2: FIREWORKS & 2027 CELEBRATION
+         =================================================== -->
+    <section
+      id="stage-celebration"
+      class="stage stage--celebration"
+      aria-label="Happy New Year 2027 celebration"
+      aria-hidden="true"
+    >
+      <div class="celebration-inner">
+        <div class="year-wrap" aria-label="2027">
+          <div class="year-glow" aria-hidden="true"></div>
+          <div class="year-digits" id="year-digits" aria-hidden="true">
+            <span class="digit" style="--i:0">2</span>
+            <span class="digit" style="--i:1">0</span>
+            <span class="digit" style="--i:2">2</span>
+            <span class="digit" style="--i:3">7</span>
+          </div>
+        </div>
+
+        <h2 class="hny-heading" id="hny-heading">
+          <span>Happy</span>
+          <span>New</span>
+          <span>Year!</span>
+        </h2>
+
+        <p class="celebration-subtitle" id="celebration-subtitle">
+          May your year sparkle with happiness ✨
+        </p>
+      </div>
+
+      <button
+        type="button"
+        id="swipe-prompt"
+        class="swipe-prompt"
+        aria-label="Swipe up or press here to reveal your New Year wish"
+      >
+        <span class="swipe-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </span>
+        <span class="swipe-title">Your little surprise is waiting...</span>
+        <span class="swipe-instruction">Swipe up to reveal your wish ↑</span>
+      </button>
+    </section>
+
+    <!-- ===================================================
+         STAGE 3 & STAGE 4: SCRATCH-TO-REVEAL & FINAL WISH CARD
+         =================================================== -->
+    <section
+      id="stage-reveal"
+      class="stage stage--reveal"
+      aria-label="Scratch to reveal your New Year wish"
+      aria-hidden="true"
+    >
+      <div class="reveal-layout">
+        <!-- Header shown during Stage 3 (fades gracefully when card reveals) -->
+        <header class="reveal-header" id="reveal-header">
+          <p class="eyebrow">ONE MORE SECRET</p>
+          <h2 class="reveal-title">Something special is waiting for you...</h2>
+          <p class="reveal-instruction" id="reveal-instruction">
+            Use your finger to clear the magic ✨
+          </p>
+        </header>
+
+        <!-- Shared Card Frame for smooth morph from Stage 3 -> Stage 4 -->
+        <div class="wish-card-shell" id="wish-card-shell">
+          <div class="card-sparkle-burst" id="card-sparkle-burst" aria-hidden="true"></div>
+
+          <article class="wish-card glass-card" id="wish-card" aria-labelledby="wish-card-title">
+            <!-- Decorative champagne-gold corner filigree -->
+            <span class="corner corner--tl" aria-hidden="true"></span>
+            <span class="corner corner--tr" aria-hidden="true"></span>
+            <span class="corner corner--bl" aria-hidden="true"></span>
+            <span class="corner corner--br" aria-hidden="true"></span>
+
+            <!-- Floating micro stars inside card -->
+            <div class="card-ambient-stars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <div class="wish-card-content" id="wish-card-content">
+              <div class="wish-crest" aria-hidden="true">
+                <span class="crest-line"></span>
+                <span class="crest-star">✦</span>
+                <span class="crest-line"></span>
+              </div>
+
+              <p class="wish-recipient" id="wish-recipient" hidden></p>
+
+              <h2 class="wish-card-title" id="wish-card-title">
+                Happy New Year <span class="wish-year-accent">2027</span>
+              </h2>
+
+              <div class="wish-message" id="wish-message">
+                <!-- Populated dynamically from CONFIG in assets/js/main.js -->
+              </div>
+
+              <p class="wish-sender" id="wish-sender" hidden></p>
+
+              <div class="wish-divider" aria-hidden="true">
+                <span class="divider-line divider-line--left"></span>
+                <span class="divider-heart">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                </span>
+                <span class="divider-line divider-line--right"></span>
+              </div>
+
+              <p class="wish-footer-note">Made with love ♡</p>
+            </div>
+
+            <!-- Interactive Scratch-to-Reveal Canvas Overlay (Stage 3) -->
+            <div class="scratch-overlay" id="scratch-overlay">
+              <canvas
+                id="scratch-canvas"
+                aria-label="Magical overlay. Swipe across to reveal your New Year wish."
+              ></canvas>
+              <canvas
+                id="scratch-sparkle-canvas"
+                class="scratch-sparkle-canvas"
+                aria-hidden="true"
+              ></canvas>
+            </div>
+          </article>
+        </div>
+
+        <!-- Stage 3 Progress + Accessible Fallback -->
+        <div class="scratch-controls" id="scratch-controls">
+          <div class="scratch-progress" role="progressbar" aria-label="Reveal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="scratch-progressbar">
+            <div class="scratch-progress-fill" id="scratch-progress-fill"></div>
+          </div>
+          <p class="scratch-progress-label" id="scratch-progress-label" aria-live="polite">
+            Clear the shimmer to unveil your message
+          </p>
+          <button
+            type="button"
+            id="reveal-skip-btn"
+            class="text-action-btn"
+          >
+            Tap to reveal wish
+          </button>
+        </div>
+
+        <!-- Stage 4 Replay Action -->
+        <div class="wish-actions" id="wish-actions" aria-hidden="true">
+          <button type="button" id="replay-btn" class="replay-btn">
+            <span>Watch Again</span>
+            <span class="replay-icon" aria-hidden="true">↻</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Live region for screen reader stage announcements -->
+  <div class="sr-only" id="stage-announcer" aria-live="polite"></div>
+
+  <!-- Modular Vanilla JS (defer preserves execution order) -->
+  <script defer src="assets/js/audio.js"></script>
+  <script defer src="assets/js/fireworks.js"></script>
+  <script defer src="assets/js/reveal.js"></script>
+  <script defer src="assets/js/main.js"></script>
+</body>
+</html>
