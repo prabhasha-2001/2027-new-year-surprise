@@ -111,8 +111,18 @@ const CONFIG = {
   let isTransitioning = false;
   let promptTimer = null;
   let stageTimer = null;
+  let extraTimers = [];
   let swipeStartY = null;
   let swipeStartX = null;
+
+  function scheduleTimer(fn, delay) {
+    const id = window.setTimeout(() => {
+      extraTimers = extraTimers.filter((t) => t !== id);
+      fn();
+    }, delay);
+    extraTimers.push(id);
+    return id;
+  }
 
   // Resolve optional URL personalization (?to=...&from=...) safely
   const urlParams = new URLSearchParams(window.location.search);
@@ -272,6 +282,8 @@ const CONFIG = {
       window.clearTimeout(stageTimer);
       stageTimer = null;
     }
+    extraTimers.forEach((id) => window.clearTimeout(id));
+    extraTimers = [];
   }
 
   /* ------------------------------------------------------------------------
@@ -409,7 +421,7 @@ const CONFIG = {
       cardSparkleBurst.appendChild(star);
     }
 
-    window.setTimeout(() => {
+    scheduleTimer(() => {
       cardSparkleBurst.textContent = '';
     }, 1600);
   }
@@ -426,11 +438,15 @@ const CONFIG = {
 
     // Launch a celebratory rose-gold heart & golden willow gently behind the card
     if (!reducedMotion) {
-      window.setTimeout(() => {
-        sky.explodeAt(window.innerWidth * 0.22, window.innerHeight * 0.2, 'willow', ['#fff8df', '#f7df99', '#e8be63'], 0.9);
+      scheduleTimer(() => {
+        if (currentStage === 'wish') {
+          sky.explodeAt(window.innerWidth * 0.22, window.innerHeight * 0.2, 'willow', ['#fff8df', '#f7df99', '#e8be63'], 0.9);
+        }
       }, 260);
-      window.setTimeout(() => {
-        sky.explodeAt(window.innerWidth * 0.78, window.innerHeight * 0.22, 'peony', ['#fff1f5', '#f9c2d5', '#f7df99'], 0.9);
+      scheduleTimer(() => {
+        if (currentStage === 'wish') {
+          sky.explodeAt(window.innerWidth * 0.78, window.innerHeight * 0.22, 'peony', ['#fff1f5', '#f9c2d5', '#f7df99'], 0.9);
+        }
       }, 540);
     }
 

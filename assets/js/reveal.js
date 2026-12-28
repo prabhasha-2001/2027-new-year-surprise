@@ -39,9 +39,19 @@
       this.lastSparkleTime = 0;
       this.maxProgress = 0;
 
+      // Tiny offscreen canvas for fast, low-memory scratch progress sampling
+      this.sampleSize = 64;
+      this.sampleCanvas = document.createElement('canvas');
+      this.sampleCanvas.width = this.sampleSize;
+      this.sampleCanvas.height = this.sampleSize;
+      this.sampleCtx = this.sampleCanvas.getContext('2d', { willReadFrequently: true });
+
       this.onPointerDown = this.handlePointerDown.bind(this);
       this.onPointerMove = this.handlePointerMove.bind(this);
       this.onPointerUp = this.handlePointerUp.bind(this);
+      this.onTouchBlock = (e) => {
+        if (this.active && !this.revealed) e.preventDefault();
+      };
       this.onResize = this.handleResize.bind(this);
 
       this.bindEvents();
@@ -53,6 +63,9 @@
       this.canvas.addEventListener('pointerup', this.onPointerUp);
       this.canvas.addEventListener('pointercancel', this.onPointerUp);
       this.canvas.addEventListener('pointerleave', this.onPointerUp);
+      // Extra scroll-lock safety for older iOS Safari builds
+      this.canvas.addEventListener('touchstart', this.onTouchBlock, { passive: false });
+      this.canvas.addEventListener('touchmove', this.onTouchBlock, { passive: false });
       global.addEventListener('resize', this.onResize, { passive: true });
     }
 
@@ -85,6 +98,8 @@
       if (rect.width < 10 || rect.height < 10) return;
       // Only repaint if dimensions changed meaningfully (prevents accidental mobile URL-bar wipes)
       if (Math.abs(rect.width - this.width) > 24 || Math.abs(rect.height - this.height) > 60) {
+        this.maxProgress = 0;
+        if (this.onProgress) this.onProgress(0);
         this.setupCanvas();
       }
     }
@@ -312,28 +327,24 @@
     }
 
     checkProgress() {
-      if (this.revealed || this.width < 10 || this.height < 10) return;
+      if (this.revealed || this.width < 10 || this.height < 10 || !this.sampleCtx) return;
 
       let img;
       try {
-        img = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+        // Downsample onto a tiny 64×64 canvas instead of reading a multi-MB Retina buffer
+        this.sampleCtx.clearRect(0, 0, this.sampleSize, this.sampleSize);
+        this.sampleCtx.drawImage(this.canvas, 0, 0, this.sampleSize, this.sampleSize);
+        img = this.sampleCtx.getImageData(0, 0, this.sampleSize, this.sampleSize);
       } catch (_) {
         return;
       }
 
       const data = img.data;
-      const stride = Math.max(16, Math.round(20 * this.dpr));
+      const total = this.sampleSize * this.sampleSize;
       let transparent = 0;
-      let total = 0;
-      const w = img.width;
-      const h = img.height;
 
-      for (let y = 0; y < h; y += stride) {
-        for (let x = 0; x < w; x += stride) {
-          const alpha = data[(y * w + x) * 4 + 3];
-          total += 1;
-          if (alpha < 80) transparent += 1;
-        }
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] < 110) transparent += 1;
       }
 
       if (total === 0) return;
@@ -429,6 +440,8 @@
       this.canvas.removeEventListener('pointerup', this.onPointerUp);
       this.canvas.removeEventListener('pointercancel', this.onPointerUp);
       this.canvas.removeEventListener('pointerleave', this.onPointerUp);
+      this.canvas.removeEventListener('touchstart', this.onTouchBlock);
+      this.canvas.removeEventListener('touchmove', this.onTouchBlock);
       global.removeEventListener('resize', this.onResize);
       if (this.sparkleRaf) {
         global.cancelAnimationFrame(this.sparkleRaf);

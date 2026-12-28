@@ -62,6 +62,7 @@
       this.lastTime = 0;
       this.launchTimer = 0;
       this.burstQueue = [];
+      this.pendingTimers = [];
       this.maxParticles = 950;
 
       this.handleResize = this.resize.bind(this);
@@ -150,8 +151,16 @@
       this.rafId = global.requestAnimationFrame(loop);
     }
 
+    clearPendingTimers() {
+      for (let i = 0; i < this.pendingTimers.length; i++) {
+        global.clearTimeout(this.pendingTimers[i]);
+      }
+      this.pendingTimers = [];
+    }
+
     pause() {
       this.running = false;
+      this.clearPendingTimers();
       if (this.rafId) {
         global.cancelAnimationFrame(this.rafId);
         this.rafId = null;
@@ -159,6 +168,7 @@
     }
 
     reset() {
+      this.clearPendingTimers();
       this.rockets = [];
       this.particles = [];
       this.shockwaves = [];
@@ -455,9 +465,11 @@
           if (this.mode === 'celebration') {
             this.spawnRocket();
             if (Math.random() < 0.34) {
-              global.setTimeout(() => {
+              const id = global.setTimeout(() => {
+                this.pendingTimers = this.pendingTimers.filter((t) => t !== id);
                 if (this.running && this.mode === 'celebration') this.spawnRocket();
               }, rand(180, 380));
+              this.pendingTimers.push(id);
             }
             this.launchTimer = rand(0.85, 1.7);
           } else if (this.mode === 'reveal') {
