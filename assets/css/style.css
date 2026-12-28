@@ -1118,11 +1118,33 @@ body[data-stage="wish"] .stage--reveal {
   color: var(--rose-soft);
 }
 
+.wish-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
 .wish-footer-note {
   font-size: 0.78rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ivory-soft);
+}
+
+.wish-creator-name {
+  font-family: var(--font-script);
+  font-size: clamp(1.38rem, 4vw, 1.68rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--gold-champagne);
+  text-shadow: 0 0 16px rgba(244, 216, 140, 0.35);
+  opacity: 0;
+}
+
+.stage--reveal.is-revealed .wish-creator-name {
+  animation: wishLineIn 0.85s var(--ease-silk) 1.1s forwards;
 }
 
 /* ==========================================================================
@@ -1566,6 +1588,7 @@ body[data-stage="wish"] .stage--reveal {
   .stage--celebration.is-active .celebration-subtitle,
   .stage--reveal.is-revealed .wish-message p,
   .stage--reveal.is-revealed .wish-sender,
+  .stage--reveal.is-revealed .wish-creator-name,
   .fade-rise {
     opacity: 1 !important;
     transform: none !important;
